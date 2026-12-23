@@ -41,6 +41,10 @@ Every data transformation, baseline classifier, deep learning model, and cross-v
    - **Step 33 (5-Fold Cross-Validation):** Check if individual fold checkpoints `gat_gru_v2_fold_{fold+1}_best.pt` exist and skip completed folds. Checkpoint aggregate metrics incrementally after each fold to `output_root / 'cv_results.json'`.
    - **Step 34 (GAT+GRU V3 Stabilized Accumulation):** Save best model state to `output_root / 'gat_gru_v3_best.pt'` immediately inside the loop, history to `output_root / 'gat_gru_v3_history.json'`, and epoch resume state to `output_root / 'gat_gru_v3_resume.pt'` after every epoch.
    - **Step 35 (Permutation Test Null Baseline):** Reuse Step 33's real score from `cv_results.json` (saving 75 epochs). Progress MUST be checkpointed incrementally after each permutation to `output_root / 'permutation_test_results.json'`.
+   - **Step 36 (Within-Subject Paired Analysis):** Cache per-session features in `<session_dir>/paired_features.npz` and the cohort matrix in `output_root / 'paired_network_features.npz'`. Checkpoint each model config to `output_root / 'paired_analysis_results.json'` and each sign-flip permutation to `output_root / 'paired_permutation_results.json'`.
+   - **Step 37 (Subject-Centered Graphs):** Save per-session `graph_sequence_centered.pt` atomically; skip subjects whose files exist unless `FORCE_REBUILD_CENTERED_GRAPHS = True`.
+   - **Step 38 (Centered GAT+GRU CV):** Save full training state to `output_root / 'gat_gru_centered_cv_state.pt'` after every epoch, final fold weights to `gat_gru_centered_fold_{k}_final.pt`, results to `gat_gru_centered_cv_results.json`. Fixed epochs; never select epochs on the test fold.
+   - **Step 39 (Centered GAT+GRU Permutation Test):** Within-subject sign-flip null. Checkpoint after every fold to `gat_gru_centered_perm_state.pt` and after every permutation to `gat_gru_centered_permutation_results.json`.
 
 ---
 
@@ -65,6 +69,8 @@ Whenever an analytical, diagnostic, or benchmarking step is reached, generate a 
   - `cv_5fold_generalization_benchmark.png` (Step 33b: 5-Fold LSO CV performance & model evolution).
   - `stabilized_training_dynamics.png` (Step 34b: Loss progression vs. $\ln(2)$ chance entropy floor and AUROC progression).
   - `permutation_test_null_distribution.png` (Step 35b: Empirical null distribution histogram, 95th percentile threshold, and real model significance).
+  - `within_subject_paired_benchmark.png` (Step 36b: Raw vs subject-centered AUROC, within-subject sign-flip null, paired network effect sizes).
+  - `centered_gat_gru_benchmark.png` (Step 39b: Centered GAT+GRU training dynamics, model comparison, within-subject permutation null).
 
 ---
 
